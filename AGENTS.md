@@ -4,8 +4,8 @@
 
 - **Name:** Pulse
 - **Purpose:** A twenty-second reflex game: tap the dot, it shrinks with every hit, beat your best score.
-- **Repo:** Local repository only; no remote is configured yet.
-- **Canonical URL:** None yet. The first deployment assigns it (see Exceptions).
+- **Repo:** https://github.com/dabaz-official/dabpulse
+- **Canonical URL:** https://dabpulse.vercel.app/
 - **Primary locale:** `en`
 - **Owner:** dabaz
 
@@ -42,11 +42,12 @@ pnpm assets       # regenerate icons, favicon.ico, and og.png
 
 ## Verification
 
-- **Level:** L2 — earned 2026-12-01
+- **Level:** L2 — earned 2026-12-01; the full round is verified against production
 - **Verify skill:** `.opencode/skills/verify-pulse/SKILL.md`
 - **Feature map:** `references/feature-map/round.md`
 - **Evidence per change:** `pnpm check` output plus screenshots and the check log from `pnpm verify` under `.agent/evidence/<timestamp>/`
-- **Lighthouse (mobile, production preview, 2026-12-01):** Performance 100, Accessibility 100, Best Practices 100, SEO 100; LCP 0.8 s, CLS 0, TBT 0 ms; initial JS 70.5 KB gzipped
+- **Production check (2026-12-01):** `BASE_URL=https://dabpulse.vercel.app pnpm verify` passed, including axe and the reload persistence check
+- **Lighthouse (mobile, https://dabpulse.vercel.app, 2026-12-01):** Performance 99, Accessibility 100, Best Practices 100, SEO 100; LCP 1.1 s, CLS 0, TBT 20 ms; initial JS 70.5 KB gzipped
 
 ## Definition of Done
 
@@ -76,6 +77,11 @@ pnpm assets       # regenerate icons, favicon.ico, and og.png
 - The game board and HUD are site-owned composition (`core.md` §1.2); do not promote them into shared components.
 - Only weights 400 and 600 exist; never rely on synthesized weights.
 
+## Deployment
+
+- **Vercel project:** `dabpulse`, production at https://dabpulse.vercel.app/
+- **GitHub:** `main` is connected to the Vercel project; a push to `main` deploys production.
+
 ## Exceptions
 
-- **Canonical URL, `og:url`, and `sitemap.xml` are not emitted** — no deployed origin exists yet. Owner: dabaz. Review: 2026-12-31, or at the first deploy.
+None.

@@ -46,6 +46,10 @@ belongs to another process, stop and restart on port 5173 with `--strictPort`.
 BASE_URL=http://127.0.0.1:5173 pnpm verify
 ```
 
+The same script drives production: `BASE_URL=https://dabpulse.vercel.app pnpm verify`.
+The browser inherits `HTTPS_PROXY`/`NO_PROXY` from the shell, because Chromium's
+system proxy may resolve public hosts differently from `curl`.
+
 The script is `scripts/verify-path.mjs` (Chromium via Playwright). It:
 
 1. loads `/`, checks the `h1` is the tagline and Dab Sans is loaded;

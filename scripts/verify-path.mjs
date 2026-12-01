@@ -19,7 +19,13 @@ function check(condition, message) {
 }
 
 await mkdir(OUT, { recursive: true })
-const browser = await chromium.launch()
+
+// Honor the shell's proxy settings; Chromium otherwise uses the system proxy,
+// which can resolve public hosts differently from curl.
+const proxyServer = process.env.HTTPS_PROXY ?? process.env.HTTP_PROXY
+const browser = await chromium.launch(
+  proxyServer ? { proxy: { server: proxyServer, bypass: process.env.NO_PROXY ?? undefined } } : {},
+)
 
 // --- Core path: start, hit, finish, persist best score -------------------
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
@@ -30,7 +36,7 @@ page.on('console', (message) => {
 })
 page.on('pageerror', (error) => consoleErrors.push(error.message))
 
-await page.goto(BASE, { waitUntil: 'networkidle' })
+await page.goto(BASE, { waitUntil: 'load' })
 await page.screenshot({ path: `${OUT}/01-start-light.png` })
 check(
   (await page.getByRole('heading', { level: 1 }).innerText()) ===
@@ -91,7 +97,7 @@ const stored = await page.evaluate(() => localStorage.getItem('pulse:best'))
 check(stored === '3', `best score stored as ${stored}`)
 
 const reloaded = await context.newPage()
-await reloaded.goto(BASE, { waitUntil: 'networkidle' })
+await reloaded.goto(BASE, { waitUntil: 'load' })
 check(
   (await reloaded.getByTestId('best-score').innerText()) === '3',
   'best score survives a reload',
@@ -104,7 +110,7 @@ const dark = await browser.newContext({
   colorScheme: 'dark',
 })
 const darkPage = await dark.newPage()
-await darkPage.goto(BASE, { waitUntil: 'networkidle' })
+await darkPage.goto(BASE, { waitUntil: 'load' })
 await darkPage.screenshot({ path: `${OUT}/05-start-dark.png` })
 const darkBackground = await darkPage.evaluate(
   () => getComputedStyle(document.body).backgroundColor,
@@ -116,7 +122,7 @@ await dark.close()
 const widths = [320, 375, 390, 640, 768, 1024, 1280, 1536]
 const narrow = await browser.newContext({ viewport: { width: 375, height: 812 } })
 const narrowPage = await narrow.newPage()
-await narrowPage.goto(BASE, { waitUntil: 'networkidle' })
+await narrowPage.goto(BASE, { waitUntil: 'load' })
 for (const width of widths) {
   await narrowPage.setViewportSize({ width, height: 812 })
   const overflow = await narrowPage.evaluate(
@@ -134,7 +140,7 @@ const reduced = await browser.newContext({
   reducedMotion: 'reduce',
 })
 const reducedPage = await reduced.newPage()
-await reducedPage.goto(BASE, { waitUntil: 'networkidle' })
+await reducedPage.goto(BASE, { waitUntil: 'load' })
 await reducedPage.getByRole('button', { name: 'Start round' }).click()
 const haloAnimation = await reducedPage.evaluate(() => {
   const dot = document.querySelector('[data-testid="target"]')

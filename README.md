@@ -2,6 +2,8 @@
 
 A twenty-second reflex game. Tap the dot, it shrinks, the clock runs out.
 
+Play it at <https://dabpulse.vercel.app/>.
+
 ## Stack
 
 - Vite 9 + React 19 + TypeScript 6
@@ -19,7 +21,8 @@ pnpm verify       # drive the real round in Chromium; writes .agent/evidence/
 pnpm assets       # regenerate icons, favicon.ico and og.png
 ```
 
-`pnpm verify` needs a running dev server. Use `BASE_URL` to point it elsewhere.
+`pnpm verify` needs a running dev server. Use `BASE_URL` to point it at another
+origin, for example `BASE_URL=https://dabpulse.vercel.app pnpm verify`.
 
 ## How the game works
 
